@@ -7,11 +7,23 @@ import observer.CustomerNotificationObserver;
 import observer.RestaurantNotificationObserver;
 import presistance.OrderRepository;
 
+/**
+ * Provides services for managing customer orders.
+ * Handles order placement, validation, notification observer registration,
+ * saving orders, and order cancellation.
+ */
 public class OrderService {
 
     private final OrderRepository orderRepository;
     private final NotificationService notificationService;
 
+    /**
+     * Creates an OrderService with the required dependencies.
+     *
+     * @param orderRepository the repository used to save and retrieve orders
+     * @param notificationService the service used to send notifications
+     * @throws IllegalArgumentException if either dependency is null
+     */
     public OrderService(
             OrderRepository orderRepository,
             NotificationService notificationService) {
@@ -32,6 +44,23 @@ public class OrderService {
         this.notificationService = notificationService;
     }
 
+    /**
+     * Places a new order after validating the restaurant, customer,
+     * delivery distance, minimum order value, and delivery address.
+     * Registers notification observers for the customer and restaurant,
+     * then saves the order in the repository.
+     *
+     * @param order the order to be placed
+     * @param restaurant the restaurant receiving the order
+     * @param customer the customer who placed the order
+     * @param deliveryDistance the distance between the restaurant and delivery location
+     * @param address the customer's delivery address
+     * @return the placed order
+     * @throws IllegalArgumentException if any required object is null,
+     *         the restaurant is closed, the delivery distance exceeds
+     *         the allowed range, the order value is below the minimum,
+     *         or the delivery address is invalid
+     */
     public Order placeOrder(
             Order order,
             Restaurant restaurant,
@@ -101,6 +130,12 @@ public class OrderService {
         return order;
     }
 
+    /**
+     * Cancels an existing order using its ID.
+     *
+     * @param orderId the unique identifier of the order to cancel
+     * @throws IllegalArgumentException if no order with the specified ID exists
+     */
     public void cancelOrder(int orderId) {
 
         Order order = orderRepository.findById(orderId)
